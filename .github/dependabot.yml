@@ -1,0 +1,11 @@
+# Weekly dependency updates for each example's requirements and the CI workflows.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directories: ["/", "/01-price-monitor", "/02-job-board-aggregator", "/03-used-car-deal-finder", "/04-github-topic-research", "/06-mcp-agent"]
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
