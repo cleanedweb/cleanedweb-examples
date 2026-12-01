@@ -5,6 +5,8 @@ updates:
     directories: ["/", "/01-price-monitor", "/02-job-board-aggregator", "/03-used-car-deal-finder", "/04-github-topic-research", "/06-mcp-agent"]
     schedule:
       interval: weekly
+    # The requirements are loose lower bounds; do not raise the floor on every release.
+    versioning-strategy: increase-if-necessary
   - package-ecosystem: github-actions
     directory: /
     schedule:
