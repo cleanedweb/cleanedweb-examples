@@ -1,2 +1,2 @@
 httpx>=0.27
-claude-agent-sdk>=0.2
+claude-agent-sdk>=0.2.189
