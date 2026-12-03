@@ -1,62 +1,152 @@
 [
   {
     "title": "2012 Toyota Tacoma",
-    "vehicle_name": "2012  Toyota Tacoma",
-    "price": 9500,
-    "currency": "USD",
-    "vehicle_year": "2012",
-    "odometer": "120,000",
-    "fuel": "gas",
-    "transmission": "automatic",
-    "address_locality": "Oakland",
-    "url": "https://cars.example/cl/1"
+    "url": "https://cars.example/cl/1",
+    "post_id": "1001",
+    "posted": "2026-01-01T09:00:00-0800",
+    "price": {
+      "amount": 9500.0,
+      "currency": "USD",
+      "typed": 9500
+    },
+    "location": {
+      "name": "oakland",
+      "region": "CA",
+      "country": "US"
+    },
+    "category": {
+      "name": "cars+trucks",
+      "section": "for sale by owner"
+    },
+    "vehicle": {
+      "make_model_trim": "2012  Toyota Tacoma",
+      "year": "2012",
+      "odometer": "120,000",
+      "fuel": "gas",
+      "transmission": "automatic",
+      "condition": "good",
+      "title_status": "clean",
+      "type": "pickup"
+    }
   },
   {
     "title": "2013 Toyota Tacoma",
-    "vehicle_name": "2013  Toyota Tacoma",
-    "price": 10200,
-    "currency": "USD",
-    "vehicle_year": "2013",
-    "odometer": "110,500",
-    "fuel": "gas",
-    "transmission": "automatic",
-    "address_locality": "Oakland",
-    "url": "https://cars.example/cl/2"
+    "url": "https://cars.example/cl/2",
+    "post_id": "1002",
+    "posted": "2026-01-01T09:00:00-0800",
+    "price": {
+      "amount": 10200.0,
+      "currency": "USD",
+      "typed": 10200
+    },
+    "location": {
+      "name": "oakland",
+      "region": "CA",
+      "country": "US"
+    },
+    "category": {
+      "name": "cars+trucks",
+      "section": "for sale by owner"
+    },
+    "vehicle": {
+      "make_model_trim": "2013  Toyota Tacoma",
+      "year": "2013",
+      "odometer": "110,500",
+      "fuel": "gas",
+      "transmission": "automatic",
+      "condition": "good",
+      "title_status": "clean",
+      "type": "pickup"
+    }
   },
   {
     "title": "2012 Toyota Tacoma",
-    "vehicle_name": "2012  Toyota Tacoma",
-    "price": 9900,
-    "currency": "USD",
-    "vehicle_year": "2012",
-    "odometer": "130,000",
-    "fuel": "gas",
-    "transmission": "automatic",
-    "address_locality": "Oakland",
-    "url": "https://cars.example/cl/3"
+    "url": "https://cars.example/cl/3",
+    "post_id": "1003",
+    "posted": "2026-01-01T09:00:00-0800",
+    "price": {
+      "amount": 9900.0,
+      "currency": "USD",
+      "typed": 9900
+    },
+    "location": {
+      "name": "oakland",
+      "region": "CA",
+      "country": "US"
+    },
+    "category": {
+      "name": "cars+trucks",
+      "section": "for sale by owner"
+    },
+    "vehicle": {
+      "make_model_trim": "2012  Toyota Tacoma",
+      "year": "2012",
+      "odometer": "130,000",
+      "fuel": "gas",
+      "transmission": "automatic",
+      "condition": "good",
+      "title_status": "clean",
+      "type": "pickup"
+    }
   },
   {
     "title": "2013 Toyota Tacoma",
-    "vehicle_name": "2013  Toyota Tacoma",
-    "price": 6400,
-    "currency": "USD",
-    "vehicle_year": "2013",
-    "odometer": "118,000",
-    "fuel": "gas",
-    "transmission": "automatic",
-    "address_locality": "Oakland",
-    "url": "https://cars.example/cl/4"
+    "url": "https://cars.example/cl/4",
+    "post_id": "1004",
+    "posted": "2026-01-01T09:00:00-0800",
+    "price": {
+      "amount": 6400.0,
+      "currency": "USD",
+      "typed": 6400
+    },
+    "location": {
+      "name": "oakland",
+      "region": "CA",
+      "country": "US"
+    },
+    "category": {
+      "name": "cars+trucks",
+      "section": "for sale by owner"
+    },
+    "vehicle": {
+      "make_model_trim": "2013  Toyota Tacoma",
+      "year": "2013",
+      "odometer": "118,000",
+      "fuel": "gas",
+      "transmission": "automatic",
+      "condition": "good",
+      "title_status": "clean",
+      "type": "pickup"
+    }
   },
   {
     "title": "2010 Honda Civic",
-    "vehicle_name": "2010  Honda Civic",
-    "price": 5000,
-    "currency": "USD",
-    "vehicle_year": "2010",
-    "odometer": "150,000",
-    "fuel": "gas",
-    "transmission": "automatic",
-    "address_locality": "Oakland",
-    "url": "https://cars.example/cl/5"
+    "url": "https://cars.example/cl/5",
+    "post_id": "1005",
+    "posted": "2026-01-01T09:00:00-0800",
+    "price": {
+      "amount": 5000.0,
+      "currency": "USD",
+      "typed": 5000
+    },
+    "location": {
+      "name": "oakland",
+      "region": "CA",
+      "country": "US"
+    },
+    "category": {
+      "name": "cars+trucks",
+      "section": "for sale by owner"
+    },
+    "vehicle": {
+      "make_model_trim": "2010  Honda Civic",
+      "year": "2010",
+      "odometer": "150,000",
+      "fuel": "gas",
+      "transmission": "automatic",
+      "condition": "good",
+      "title_status": "clean",
+      "type": "sedan"
+    }
   }
 ]

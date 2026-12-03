@@ -1,100 +1,148 @@
 [
   {
-    "title": "Volvo V60 2018",
-    "price": 185000,
-    "currency": "SEK",
-    "brand": "Volvo",
-    "model": "V60",
-    "year": 2018,
-    "mileage": 8500,
-    "mileage_unit": "mil",
-    "fuel": "Diesel",
-    "transmission": "Automatisk",
-    "location": "Stockholm",
-    "url": "https://cars.example/blocket/1"
+    "title": "Volvo V60",
+    "url": "https://cars.example/blocket/1",
+    "price": {
+      "amount": 185000,
+      "currency": "SEK"
+    },
+    "location": {
+      "name": "Stockholm"
+    },
+    "vehicle": {
+      "make": "Volvo",
+      "brand": "Volvo",
+      "model": "V60",
+      "year": 2018,
+      "mileage": 8500,
+      "mileage_unit": "SCANDINAVIAN_MILE",
+      "fuel": "Diesel",
+      "transmission": "Automatisk"
+    }
   },
   {
-    "title": "Volvo V60 2018",
-    "price": 199000,
-    "currency": "SEK",
-    "brand": "Volvo",
-    "model": "V60",
-    "year": 2018,
-    "mileage": 9000,
-    "mileage_unit": "mil",
-    "fuel": "Diesel",
-    "transmission": "Automatisk",
-    "location": "Stockholm",
-    "url": "https://cars.example/blocket/2"
+    "title": "Volvo V60",
+    "url": "https://cars.example/blocket/2",
+    "price": {
+      "amount": 199000,
+      "currency": "SEK"
+    },
+    "location": {
+      "name": "Stockholm"
+    },
+    "vehicle": {
+      "make": "Volvo",
+      "brand": "Volvo",
+      "model": "V60",
+      "year": 2018,
+      "mileage": 9000,
+      "mileage_unit": "SCANDINAVIAN_MILE",
+      "fuel": "Diesel",
+      "transmission": "Automatisk"
+    }
   },
   {
-    "title": "Volvo V60 2019",
-    "price": 205000,
-    "currency": "SEK",
-    "brand": "Volvo",
-    "model": "V60",
-    "year": 2019,
-    "mileage": 7000,
-    "mileage_unit": "mil",
-    "fuel": "Diesel",
-    "transmission": "Manuell",
-    "location": "Stockholm",
-    "url": "https://cars.example/blocket/3"
+    "title": "Volvo V60",
+    "url": "https://cars.example/blocket/3",
+    "price": {
+      "amount": 205000,
+      "currency": "SEK"
+    },
+    "location": {
+      "name": "Stockholm"
+    },
+    "vehicle": {
+      "make": "Volvo",
+      "brand": "Volvo",
+      "model": "V60",
+      "year": 2019,
+      "mileage": 7000,
+      "mileage_unit": "SCANDINAVIAN_MILE",
+      "fuel": "Diesel",
+      "transmission": "Manuell"
+    }
   },
   {
-    "title": "Volvo V60 2018",
-    "price": 149000,
-    "currency": "SEK",
-    "brand": "Volvo",
-    "model": "V60",
-    "year": 2018,
-    "mileage": 8000,
-    "mileage_unit": "mil",
-    "fuel": "Diesel",
-    "transmission": "Automatisk",
-    "location": "Stockholm",
-    "url": "https://cars.example/blocket/4"
+    "title": "Volvo V60",
+    "url": "https://cars.example/blocket/4",
+    "price": {
+      "amount": 149000,
+      "currency": "SEK"
+    },
+    "location": {
+      "name": "Stockholm"
+    },
+    "vehicle": {
+      "make": "Volvo",
+      "brand": "Volvo",
+      "model": "V60",
+      "year": 2018,
+      "mileage": 8000,
+      "mileage_unit": "SCANDINAVIAN_MILE",
+      "fuel": "Diesel",
+      "transmission": "Automatisk"
+    }
   },
   {
-    "title": "Volvo V60 2017",
-    "price": 215000,
-    "currency": "SEK",
-    "brand": "Volvo",
-    "model": "V60",
-    "year": 2017,
-    "mileage": 12000,
-    "mileage_unit": "mil",
-    "fuel": "Bensin",
-    "transmission": "Automatisk",
-    "location": "Stockholm",
-    "url": "https://cars.example/blocket/5"
+    "title": "Volvo V60",
+    "url": "https://cars.example/blocket/5",
+    "price": {
+      "amount": 215000,
+      "currency": "SEK"
+    },
+    "location": {
+      "name": "Stockholm"
+    },
+    "vehicle": {
+      "make": "Volvo",
+      "brand": "Volvo",
+      "model": "V60",
+      "year": 2017,
+      "mileage": 12000,
+      "mileage_unit": "SCANDINAVIAN_MILE",
+      "fuel": "Bensin",
+      "transmission": "Automatisk"
+    }
   },
   {
-    "title": "Saab 9-3 2012",
-    "price": 90000,
-    "currency": "SEK",
-    "brand": "Saab",
-    "model": "9-3",
-    "year": 2012,
-    "mileage": 20000,
-    "mileage_unit": "mil",
-    "fuel": "Diesel",
-    "transmission": "Manuell",
-    "location": "Stockholm",
-    "url": "https://cars.example/blocket/6"
+    "title": "Saab 9-3",
+    "url": "https://cars.example/blocket/6",
+    "price": {
+      "amount": 90000,
+      "currency": "SEK"
+    },
+    "location": {
+      "name": "Stockholm"
+    },
+    "vehicle": {
+      "make": "Saab",
+      "brand": "Saab",
+      "model": "9-3",
+      "year": 2012,
+      "mileage": 20000,
+      "mileage_unit": "SCANDINAVIAN_MILE",
+      "fuel": "Diesel",
+      "transmission": "Manuell"
+    }
   },
   {
-    "title": "Volvo V60 2018",
-    "price": null,
-    "currency": "SEK",
-    "brand": "Volvo",
-    "model": "V60",
-    "year": 2018,
-    "mileage": 8000,
-    "mileage_unit": "mil",
-    "fuel": "Diesel",
-    "transmission": "Automatisk",
-    "location": "Stockholm",
-    "url": "https://cars.example/blocket/7"
+    "title": "Volvo V60",
+    "url": "https://cars.example/blocket/7",
+    "price": {
+      "currency": "SEK"
+    },
+    "location": {
+      "name": "Stockholm"
+    },
+    "vehicle": {
+      "make": "Volvo",
+      "brand": "Volvo",
+      "model": "V60",
+      "year": 2018,
+      "mileage": 8000,
+      "mileage_unit": "SCANDINAVIAN_MILE",
+      "fuel": "Diesel",
+      "transmission": "Automatisk"
+    }
   }
 ]

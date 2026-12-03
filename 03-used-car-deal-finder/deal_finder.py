@@ -3,12 +3,12 @@
 
 Sources (published catalog APIs; a run is charged per record delivered):
   blocket      Blocket.se vehicle listings (Sweden, SEK)
-  craigslist   Craigslist cars & trucks, SF Bay Area (USD)
+  craigslist   Craigslist cars & trucks, SF Bay Area (USD; the Craigslist Cars API)
 
     python deal_finder.py --list-makes               # reads the Blocket contract.json: no key, free
     export CLEANEDWEB_API_KEY=...
     python deal_finder.py --source blocket --make Volvo --min-year 2016 --max-price 200000 --max-items 100
-    python deal_finder.py --source craigslist --keyword toyota --max-price 15000 --max-items 100
+    python deal_finder.py --source craigslist --keyword toyota --min-price 1000 --max-price 15000 --max-items 100
 
     python deal_finder.py --sample                   # offline demo on synthetic records, no key, no charge
 
@@ -31,7 +31,7 @@ from typing import Any
 from cw_http import CleanedWeb, CleanedWebError, clean_text, input_values
 
 BLOCKET = {"slug": "blocket-vehicle-listings-api", "api_id": "generated_c339677c254f69a380ef3a54"}
-CRAIGSLIST = {"slug": "craigslist-cars-trucks-sf-bay-area-api", "api_id": "generated_6003a8cf27962b04abcf6b66"}
+CRAIGSLIST = {"slug": "craigslist-cars-api", "api_id": "generated_fed4b91f6809e87feb0f5967"}
 
 
 def _num(value: Any) -> float | None:
@@ -46,29 +46,47 @@ def _num(value: Any) -> float | None:
         return None
 
 
+def _block(r: dict, key: str) -> dict:
+    value = r.get(key)
+    return value if isinstance(value, dict) else {}
+
+
 def normalize_blocket(r: dict) -> dict:
-    unit = str(r.get("mileage_unit") or "").lower()
-    mileage = _num(r.get("mileage"))
-    # Swedish "mil" is 10 km. Convert only when the record says so; otherwise the value is taken as km.
-    if mileage is not None and unit.startswith("mil") and not unit.startswith("mile"):
+    """Blocket records are nested: `vehicle` (make, model, year, mileage, mileage_unit, fuel, transmission),
+    `price.amount`, `location.name`."""
+    vehicle, price, location = _block(r, "vehicle"), _block(r, "price"), _block(r, "location")
+    unit = str(vehicle.get("mileage_unit") or "").lower()
+    mileage = _num(vehicle.get("mileage"))
+    # Swedish "mil" (the API says SCANDINAVIAN_MILE) is 10 km. Convert only when the record says so;
+    # otherwise the value is taken as km.
+    if mileage is not None and (unit.startswith("scandinavian") or (unit.startswith("mil") and not unit.startswith("mile"))):
         mileage *= 10
-    make = r.get("brand") or r.get("make") or ""
+    make = vehicle.get("make") or vehicle.get("brand") or ""
     return {
-        "title": r.get("title"), "price": _num(r.get("price")), "currency": r.get("currency") or "SEK",
-        "year": _num(r.get("year")), "mileage": mileage, "unit": "km", "fuel": r.get("fuel"),
-        "transmission": r.get("transmission"), "group": f"{make} {r.get('model') or ''}".strip().lower(),
-        "location": r.get("location"), "url": r.get("url"),
+        "title": r.get("title"), "price": _num(price.get("amount")), "currency": price.get("currency") or "SEK",
+        "year": _num(vehicle.get("year")), "mileage": mileage, "unit": "km", "fuel": vehicle.get("fuel"),
+        "transmission": vehicle.get("transmission"), "group": f"{make} {vehicle.get('model') or ''}".strip().lower(),
+        "location": location.get("name"), "url": r.get("url"),
     }
 
 
 def normalize_craigslist(r: dict) -> dict:
-    year = _num(r.get("vehicle_year"))
-    name = re.sub(r"\s+", " ", str(r.get("vehicle_name") or r.get("title") or "")).strip().lower()
-    group = re.sub(r"^\d{4}\s+", "", name)  # "1998 toyota tacoma" -> "toyota tacoma"
+    """Craigslist Cars records are nested: `vehicle` (year, odometer in miles, make_model_trim, fuel, ...),
+    `price.amount`, `location.name`. Price is read as typed; the listing's own text is not parsed."""
+    vehicle = r.get("vehicle") if isinstance(r.get("vehicle"), dict) else {}
+    price = r.get("price") if isinstance(r.get("price"), dict) else {}
+    location = r.get("location") if isinstance(r.get("location"), dict) else {}
+    name = re.sub(r"\s+", " ", str(vehicle.get("make_model_trim") or r.get("title") or "")).strip().lower()
+    year = _num(vehicle.get("year"))
+    if year is None:
+        lead = re.match(r"(\d{4})\b", name)
+        year = float(lead.group(1)) if lead else None
+    # "2012 toyota tacoma sr5" -> "toyota tacoma": the first two words after the year are make and model
+    group = " ".join(re.sub(r"^\d{4}\s+", "", name).split()[:2])
     return {
-        "title": r.get("title"), "price": _num(r.get("price")), "currency": r.get("currency") or "USD",
-        "year": year, "mileage": _num(r.get("odometer")), "unit": "mi", "fuel": r.get("fuel"),
-        "transmission": r.get("transmission"), "group": group, "location": r.get("location") or r.get("address_locality"),
+        "title": r.get("title"), "price": _num(price.get("amount")), "currency": price.get("currency") or "USD",
+        "year": year, "mileage": _num(vehicle.get("odometer")), "unit": "mi", "fuel": vehicle.get("fuel"),
+        "transmission": vehicle.get("transmission"), "group": group, "location": location.get("name"),
         "url": r.get("url"),
     }
 
@@ -83,6 +101,8 @@ def passes(car: dict, f: argparse.Namespace) -> bool:
     if f.min_year and (car["year"] is None or car["year"] < f.min_year):
         return False
     if f.max_price and car["price"] > f.max_price:
+        return False
+    if getattr(f, "min_price", None) and car["price"] < f.min_price:
         return False
     if f.max_mileage and (car["mileage"] is None or car["mileage"] > f.max_mileage):
         return False
@@ -145,6 +165,8 @@ def server_input(args: argparse.Namespace, cw: CleanedWeb) -> dict:
             data["year_from"] = args.min_year
         if args.max_price:
             data["price_to"] = int(args.max_price)
+        if args.min_price:
+            data["price_from"] = int(args.min_price)
         for flag, name in (("make", "variant"),):
             wanted = getattr(args, flag)
             if not wanted:
@@ -162,6 +184,8 @@ def server_input(args: argparse.Namespace, cw: CleanedWeb) -> dict:
         data["min_auto_year"] = args.min_year
     if args.max_price:
         data["max_price"] = int(args.max_price)
+    if args.min_price:
+        data["min_price"] = int(args.min_price)
     return data
 
 
@@ -171,6 +195,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--make", help="Blocket only: a make from the contract's variant menu, e.g. Volvo")
     p.add_argument("--min-year", type=int)
     p.add_argument("--max-price", type=float)
+    p.add_argument("--min-price", type=float, help="drop listings below this price (sites sometimes show 1 or 100 for 'ask the seller')")
     p.add_argument("--max-mileage", type=float, help="in the source's unit: km for blocket, miles for craigslist")
     p.add_argument("--fuel", help="substring of the listing's fuel, e.g. diesel, Bensin (applied to the records you read)")
     p.add_argument("--transmission", help="substring, e.g. manual, Automatisk")
