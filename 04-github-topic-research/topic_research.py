@@ -41,16 +41,36 @@ def count(value: Any) -> int | None:
     return int(text) if re.fullmatch(r"\d+", text) else None
 
 
+def dig(record: dict, path: str) -> Any:
+    """record["a"]["b"] for "a.b"; None when any part is missing. The API returns nested records."""
+    value: Any = record
+    for part in path.split("."):
+        if not isinstance(value, dict) or part not in value:
+            return None
+        value = value[part]
+    return value
+
+
+def _first_count(record: dict, *paths: str) -> int | None:
+    """The first path that holds a readable count (typed integer first, then the page's text)."""
+    for path in paths:
+        number = count(dig(record, path))
+        if number is not None:
+            return number
+    return None
+
+
 def repo_row(record: dict) -> dict:
+    topics = dig(record, "metadata.topics")
     return {
         "name": record.get("title"),
-        "owner": record.get("owner_login"),
+        "owner": dig(record, "owner.login"),
         "url": record.get("url"),
-        "stars": count(record.get("typed_stargazer_count")) if record.get("typed_stargazer_count") is not None else count(record.get("stargazer_count")),
-        "forks": count(record.get("typed_forks_count")) if record.get("typed_forks_count") is not None else count(record.get("forks_count")),
+        "stars": _first_count(record, "stats.typed_stargazers", "stats.stargazers"),
+        "forks": _first_count(record, "stats.typed_forks", "stats.forks"),
         "language": record.get("programming_language"),
         "description": record.get("description"),
-        "topics": [t for t in (record.get("topics") or []) if isinstance(t, str)],
+        "topics": [t for t in (topics if isinstance(topics, list) else []) if isinstance(t, str)],
     }
 
 

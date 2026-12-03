@@ -29,7 +29,7 @@ Output in `out/` (gitignored): `<topic>-ranking.md` (a Markdown table with stars
 ## Notes on the data
 
 - **Stars and forks come from each repository's own page**, so only enriched records carry them (`enrich_records` defaults to `true`). Records without a count are ranked last and shown as "unknown", never as 0.
-- The contract returns counts as text (`stargazer_count`: `"12"`) and as integers (`typed_stargazer_count`); the example prefers the integers.
+- Records are nested. The contract returns counts as text (`stats.stargazers`: `"12"`) and as integers (`stats.typed_stargazers`, `stats.typed_forks`); the example prefers the integers. Other fields it reads: `title`, `owner.login`, `url`, `description`, `programming_language`, `metadata.topics`.
 - The ranking is over the records you read. With `--max-items 50` it is the top of the topic's own order, not every repository in the topic.
 - Descriptions are website text: pipes, HTML and line breaks are escaped in the Markdown, and only `http(s)` URLs become links.
 
