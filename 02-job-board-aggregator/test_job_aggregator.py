@@ -26,8 +26,12 @@ class AggregatorTests(unittest.TestCase):
         rows = aggregate([("yc", sample("yc.json")), ("pph", sample("pph.json"))], ["python"])
         self.assertEqual(sorted(r["url"] for r in rows), ["https://jobs.example/pph/1", "https://jobs.example/yc/1"])
 
+    def test_yc_nested_record_falls_back_to_the_detail_block(self):
+        row = aggregate([("yc", [{"title": "t", "url": "u", "detail": {"company": {"name": "Acme"}, "created_at": "1 day"}}])])[0]
+        self.assertEqual((row["company"], row["posted"]), ("Acme", "1 day"))
+
     def test_hourly_is_not_a_pay_amount(self):
-        rows = aggregate([("pph", [{"title": "t", "url": "u", "title_nano": "Hourly"}])])
+        rows = aggregate([("pph", [{"title": "t", "url": "u", "price": "Hourly"}])])
         self.assertEqual(rows[0]["pay"], "")
 
     def test_formula_cells_are_marked_as_text(self):

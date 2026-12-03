@@ -2,11 +2,11 @@
 """Job-board aggregator: pull listings from several catalog APIs, normalize them and write one CSV.
 
 Sources (each is a published catalog API; a run is charged per record delivered):
-  yc    Y Combinator startup jobs. Needs a `category` input such as "san-francisco" or "new-york".
+  yc    Y Combinator startup jobs. Needs a `location` input such as "san-francisco" or "new-york".
   pph   PeoplePerHour freelance jobs.
 
     export CLEANEDWEB_API_KEY=...
-    python job_aggregator.py --sources yc,pph --yc-category san-francisco --max-items 25 --keyword python
+    python job_aggregator.py --sources yc,pph --yc-location san-francisco --max-items 25 --keyword python
 
     python job_aggregator.py --sample        # offline demo from synthetic sample records, no key, no charge
 
@@ -29,27 +29,41 @@ COLUMNS = ["source", "title", "company", "location", "type", "pay", "posted", "u
 _MONEY = re.compile(r"^[£$€]\s?\d")
 
 
+def dig(record: dict, path: str) -> Any:
+    """record["a"]["b"] for "a.b"; None when any part is missing. Both APIs return nested records."""
+    value: Any = record
+    for part in path.split("."):
+        if not isinstance(value, dict) or part not in value:
+            return None
+        value = value[part]
+    return value
+
+
+def first(record: dict, *paths: str) -> Any:
+    return next((v for v in (dig(record, p) for p in paths) if v not in (None, "")), None)
+
+
 def normalize_yc(r: dict) -> dict:
     return {
         "title": r.get("title"),
-        "company": r.get("company_name") or r.get("detail_company_name"),
+        "company": first(r, "company.name", "detail.company.name"),
         "location": r.get("location"),
         "type": r.get("type"),
-        "pay": r.get("salary_range") or r.get("detail_salary_range"),  # text as posted, e.g. "$280K - $325K"
-        "posted": r.get("created_at"),  # relative text such as "3 days", as the site shows it
+        "pay": first(r, "compensation.salary_range", "detail.compensation.salary_range"),  # text as posted, e.g. "$280K - $325K"
+        "posted": first(r, "dates.created_at", "detail.created_at"),  # relative text such as "3 days", as the site shows it
         "url": r.get("url"),
     }
 
 
 def normalize_pph(r: dict) -> dict:
-    nano = r.get("title_nano") or ""
+    price = r.get("price") if isinstance(r.get("price"), str) else ""
     return {
         "title": r.get("title"),
-        "company": r.get("client_name") or r.get("author_name"),
-        "location": r.get("client_country"),
-        "type": r.get("price_type") or r.get("budget_type"),
-        "pay": nano if _MONEY.match(nano) else "",  # only when it looks like an amount, e.g. "$1.3K"
-        "posted": r.get("posted_time") or r.get("date"),
+        "company": dig(r, "client.name"),
+        "location": dig(r, "client.location"),  # the client's country
+        "type": dig(r, "job.employment_type"),
+        "pay": price if _MONEY.match(price) else "",  # only when it looks like an amount, e.g. "$1.3K"
+        "posted": first(r, "dates.posted", "dates.date"),
         "url": r.get("url"),
     }
 
@@ -78,7 +92,8 @@ def aggregate(batches: list[tuple[str, list[dict]]], keywords: list[str] | None 
             if not row.get("title") or not url or url in seen:
                 continue
             if keywords:
-                haystack = " ".join(str(v) for v in row.values()).lower() + " " + str(record.get("description", "")).lower()
+                description = first(record, "description", "descriptions.description") or ""
+                haystack = " ".join(str(v) for v in row.values()).lower() + " " + str(description).lower()
                 if not any(k.lower() in haystack for k in keywords):
                     continue
             seen.add(url)
@@ -97,7 +112,7 @@ def write_csv(path: Path, rows: list[dict]) -> None:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--sources", default="yc,pph", help="comma-separated: " + ", ".join(SOURCES))
-    p.add_argument("--yc-category", default="san-francisco", help="YC jobs page, e.g. san-francisco, new-york, seattle")
+    p.add_argument("--yc-location", "--yc-category", dest="yc_location", default="san-francisco", help="YC jobs location, e.g. san-francisco, new-york, seattle")
     p.add_argument("--max-items", type=int, default=25, help="per source; every record delivered is charged")
     p.add_argument("--keyword", action="append", help="keep rows that mention this (repeatable, any match)")
     p.add_argument("--out", default="out")
@@ -115,7 +130,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.sample:
             records = json.loads((Path(__file__).parent / SOURCES[source]["sample"]).read_text(encoding="utf-8"))
         else:
-            inputs = {"category": args.yc_category} if source == "yc" else {}
+            inputs = {"location": args.yc_location} if source == "yc" else {}
             try:
                 result = cw.run(SOURCES[source]["api_id"], input=inputs, max_items=args.max_items, state_dir=args.out, label=f"jobs-{source}")
             except CleanedWebError as error:

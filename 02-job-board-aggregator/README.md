@@ -4,7 +4,7 @@ Pull listings from several job boards through catalog APIs, map them onto one se
 
 | Source | Catalog API | Needs |
 | --- | --- | --- |
-| `yc` | Y Combinator startup jobs | a `category` input, e.g. `san-francisco`, `new-york`, `seattle` |
+| `yc` | Y Combinator startup jobs | a `location` input, e.g. `san-francisco`, `new-york`, `seattle` (`--yc-location`) |
 | `pph` | PeoplePerHour freelance jobs | nothing |
 
 > The official `cleanedweb` SDKs for Python and JavaScript are coming. This example uses plain HTTP (`httpx`) so it does not depend on them; `cw_http.py` is the small client it uses.
@@ -21,7 +21,7 @@ head out/jobs.csv
 
 ```bash
 export CLEANEDWEB_API_KEY=...              # run scope
-python job_aggregator.py --sources yc,pph --yc-category san-francisco --max-items 25 --keyword python --keyword engineer
+python job_aggregator.py --sources yc,pph --yc-location san-francisco --max-items 25 --keyword python --keyword engineer
 ```
 
 `--max-items` applies per source and is your cost cap: 5,000 records are free once, then prepaid from $1 per 1,000, charged per record delivered. Two sources at 25 records is 50 records per run. A keyword is matched after the records are read, so it narrows the CSV, not the charge.
@@ -30,7 +30,7 @@ Columns: `source, title, company, location, type, pay, posted, url`.
 
 ## Notes on the data
 
-- The columns are a lowest common denominator. `pay` is text as posted (for example `$280K - $325K`); it is empty when the posting has none. For PeoplePerHour, `pay` is filled only when the listing's amount text looks like an amount. `posted` is whatever the site shows ("3 days"), not a timestamp.
+- The columns are a lowest common denominator. `pay` is text as posted (for example `$280K - $325K`); it is empty when the posting has none. For PeoplePerHour, `pay` is the listing's `price` text, filled only when it looks like an amount (`$358`, `$1K`); `company` and `location` are the client's name and country, and `type` is `job.employment_type`. `posted` is whatever the site shows ("3 days"), not a timestamp.
 - If one source fails (a bad input, no credit, a failed run) the others are still written and the error is printed to stderr.
 - A missing value stays empty. It is never replaced by a guess.
 - Cells that begin with `=`, `+`, `-` or `@` are prefixed with `'` so a spreadsheet does not run website text as a formula.
@@ -42,4 +42,4 @@ See the price-monitor example for the run protocol. In short: one `POST .../run`
 
 ## Files
 
-`job_aggregator.py`, `test_job_aggregator.py` (`python test_job_aggregator.py`), `cw_http.py` (copied from `../shared/`), `sample/` (synthetic records).
+`job_aggregator.py`, `test_job_aggregator.py` (`python test_job_aggregator.py`), `cw_http.py` (copied from `../shared/`), `sample/` (synthetic records in the APIs' nested shape: `company.name`, `compensation.salary_range`, `client.name`, `price`).
