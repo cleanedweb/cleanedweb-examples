@@ -20,8 +20,8 @@ python mcp_public_demo.py --topic "github repositories" --get      # topic searc
 ```
 Connected to cleanedweb-builder (protocol 2025-06-18)
 Tools on the public profile: find_api, get_api
-find_api {'limit': 5, 'site': 'www.blocket.se'}: 1 of 1 matches
-- Blocket Vehicle Listings (www.blocket.se)
+find_api {'limit': 5, 'site': 'www.blocket.se'}: 4 of 4 matches
+- Blocket Car Listings (www.blocket.se)
     api_id generated_c339677c254f69a380ef3a54  endpoint generated_c339677c254f69a380ef3a54_search
 ...
 run_with (what an agent with a key would call; nothing was run):
@@ -36,7 +36,7 @@ The agent needs credentials for **its own model**: `ANTHROPIC_API_KEY`, or a sig
 Read-only (the default; the agent only searches and reads):
 
 ```bash
-python agent.py "Find an API for DEV Community articles and tell me which input selects a tag"
+python agent.py "Find an API for DEV Community articles and tell me which input searches by keyword"
 python agent.py     # default prompt: GitHub topic repositories
 ```
 
