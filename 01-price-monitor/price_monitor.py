@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Price monitor: run a catalog API on a schedule, compare prices with the last run, and alert on changes.
 
-Default source: Thomann "Ukuleles and Accessories" (a product listing with `price`, `currency`, `brand`,
-`item_name`, `url`). Point it at any catalog API whose records have a stable id (`url`) and a numeric price.
+Default source: the Thomann Product Search API (search results by keyword; each record has `item.id`, `item.name`,
+`brand`, `price.amount`, `price.currency` and a product `url`). Point it at any catalog API whose records have a
+stable id and a numeric price: the field options take dotted paths into nested records ("price.amount").
 
     export CLEANEDWEB_API_KEY=...            # run scope; runs are charged per record delivered
     python price_monitor.py --max-items 25   # first run saves a baseline, later runs report changes
@@ -27,7 +28,19 @@ import httpx
 
 from cw_http import CleanedWeb, CleanedWebError, clean_text
 
-THOMANN_UKULELES = "generated_ef2595d47b91cc608bbec022"
+THOMANN_SEARCH = "generated_01ab14cca0ea9ad517224fa7"  # thomann-product-search-api
+
+
+def get_path(record: Any, path: str) -> Any:
+    """record["a"]["b"] for "a.b". A flat key that contains a dot is tried first. Missing parts give None."""
+    if isinstance(record, dict) and path in record:
+        return record[path]
+    value = record
+    for part in path.split("."):
+        if not isinstance(value, dict) or part not in value:
+            return None
+        value = value[part]
+    return value
 
 
 def to_price(value: Any) -> float | None:
@@ -49,16 +62,25 @@ def to_price(value: Any) -> float | None:
     return None
 
 
-def normalize(records: list[dict], key_field: str, name_fields: list[str], price_field: str, currency_field: str) -> dict[str, dict]:
-    """{id: {name, price, currency}} for records that have an id and a price. Duplicates keep the first."""
+def normalize(
+    records: list[dict], key_field: str, name_fields: list[str], price_field: str, currency_field: str, link_field: str | None = None
+) -> dict[str, dict]:
+    """{id: {name, price, currency, url}} for records that have an id and a price. Duplicates keep the first.
+
+    Every field argument is a key or a dotted path into the record ("item.id", "price.amount").
+    """
     out: dict[str, dict] = {}
     for record in records:
-        key = record.get(key_field)
-        price = to_price(record.get(price_field))
-        if not key or price is None or key in out:
+        key = get_path(record, key_field)
+        price = to_price(get_path(record, price_field))
+        if not key or price is None or str(key) in out:
             continue
-        name = " ".join(str(record[f]) for f in name_fields if record.get(f)) or str(key)
-        out[str(key)] = {"name": clean_text(name, 120), "price": price, "currency": record.get(currency_field) or ""}
+        name = " ".join(str(v) for v in (get_path(record, f) for f in name_fields) if v) or str(key)
+        item = {"name": clean_text(name, 120), "price": price, "currency": get_path(record, currency_field) or ""}
+        link = get_path(record, link_field) if link_field else None
+        if isinstance(link, str) and link:
+            item["url"] = clean_text(link, 300)
+        out[str(key)] = item
     return out
 
 
@@ -91,11 +113,11 @@ def format_report(changes: dict[str, list], limit: int = 15) -> str:
         if rows:
             lines.append(f"{title} ({len(rows)})")
             for key, item, before, pct in rows[:limit]:
-                lines.append(f"  {item['name']}: {money(before, item['currency'])} -> {money(item['price'], item['currency'])} ({pct:+.1f}%)  {key}")
+                lines.append(f"  {item['name']}: {money(before, item['currency'])} -> {money(item['price'], item['currency'])} ({pct:+.1f}%)  {item.get('url') or key}")
     if changes["new"]:
         lines.append(f"New in this run ({len(changes['new'])})")
         for key, item in changes["new"][:limit]:
-            lines.append(f"  {item['name']}: {money(item['price'], item['currency'])}  {key}")
+            lines.append(f"  {item['name']}: {money(item['price'], item['currency'])}  {item.get('url') or key}")
     if changes["not_seen"]:
         lines.append(
             f"Not in this run: {len(changes['not_seen'])} earlier items. That is not a removal: a run limited by "
@@ -123,13 +145,18 @@ def append_history(path: Path, snapshot: dict[str, dict]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--api-id", default=THOMANN_UKULELES, help="catalog api_id (default: Thomann Ukuleles and Accessories)")
-    p.add_argument("--input", default='{"manufacturer": "Kala"}', help="API input as a JSON object (see the API's contract.json)")
+    p.add_argument("--api-id", default=THOMANN_SEARCH, help="catalog api_id (default: Thomann Product Search)")
+    p.add_argument(
+        "--input",
+        default='{"search": "ukulele", "enrich_records": false}',
+        help="API input as a JSON object (see the API's contract.json); enrich_records false skips the product-page reads",
+    )
     p.add_argument("--max-items", type=int, default=25, help="stop after this many records (every record delivered is charged)")
-    p.add_argument("--key-field", default="url")
-    p.add_argument("--name-fields", default="brand,item_name", help="comma-separated fields that make up the display name")
-    p.add_argument("--price-field", default="price")
-    p.add_argument("--currency-field", default="currency")
+    p.add_argument("--key-field", default="item.id", help="field (or dotted path) holding the stable id")
+    p.add_argument("--name-fields", default="brand,item.name", help="comma-separated fields that make up the display name")
+    p.add_argument("--price-field", default="price.amount")
+    p.add_argument("--currency-field", default="price.currency")
+    p.add_argument("--link-field", default="url", help="field shown next to each change (empty: show the id)")
     p.add_argument("--min-change-pct", type=float, default=1.0, help="ignore changes smaller than this (default 1.0)")
     p.add_argument("--out", default="out", help="folder for the snapshot and history (gitignored)")
     p.add_argument("--from-file", help="read records from a JSON file instead of running the API (offline, no charge)")
@@ -152,7 +179,7 @@ def main(argv: list[str] | None = None) -> int:
         records = result.records
         print(f"Run {result.run_id}: {len(records)} records ({result.stop_reason}), {result.units_charged} Units charged.")
 
-    snapshot = normalize(records, args.key_field, args.name_fields.split(","), args.price_field, args.currency_field)
+    snapshot = normalize(records, args.key_field, args.name_fields.split(","), args.price_field, args.currency_field, args.link_field or None)
     if not snapshot:
         print("No record had both an id and a price; the saved snapshot was left untouched.", file=sys.stderr)
         return 1

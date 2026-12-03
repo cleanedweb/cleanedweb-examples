@@ -1,6 +1,6 @@
 [
-  {"url": "https://shop.example/p/1", "brand": "Acme", "item_name": "Soprano Uke", "price": 59.0, "currency": "EUR"},
-  {"url": "https://shop.example/p/2", "brand": "Acme", "item_name": "Concert Uke", "price": 89.0, "currency": "EUR"},
-  {"url": "https://shop.example/p/3", "brand": "Acme", "item_name": "Tenor Uke", "price": 120.0, "currency": "EUR"},
-  {"url": "https://shop.example/p/4", "brand": "Acme", "item_name": "Gig Bag", "price": null, "currency": "EUR"}
+  {"item": {"index": 1, "id": "1", "name": "Soprano Uke"}, "brand": "Acme", "price": {"amount": 59.0, "currency": "EUR", "has_discount": false}, "availability": {"is_available": true, "label": "IN_STOCK"}, "rating": {"score": 8.5, "review_count": 120}, "url": "https://shop.example/p/1"},
+  {"item": {"index": 2, "id": "2", "name": "Concert Uke"}, "brand": "Acme", "price": {"amount": 89.0, "currency": "EUR", "has_discount": false}, "availability": {"is_available": true, "label": "IN_STOCK"}, "rating": {"score": 8.5, "review_count": 120}, "url": "https://shop.example/p/2"},
+  {"item": {"index": 3, "id": "3", "name": "Tenor Uke"}, "brand": "Acme", "price": {"amount": 120.0, "currency": "EUR", "has_discount": false}, "availability": {"is_available": true, "label": "IN_STOCK"}, "rating": {"score": 8.5, "review_count": 120}, "url": "https://shop.example/p/3"},
+  {"item": {"index": 4, "id": "4", "name": "Gig Bag"}, "brand": "Acme", "price": {"currency": "EUR", "has_discount": false}, "availability": {"is_available": true, "label": "IN_STOCK"}, "rating": {"score": 8.5, "review_count": 120}, "url": "https://shop.example/p/4"}
 ]
