@@ -24,9 +24,9 @@ The action gets its `v1` tag with its first release; until then change `@v1` to 
   with:
     api-key: ${{ secrets.CLEANEDWEB_API_KEY }}
     api-id: generated_b634ae9b1a8fb7e781d7c4cf   # DEV Community Articles
-    input: '{"t": "# mcp"}'
+    input: '{"search": "mcp"}'
     max-items: 30
-    version: 1
+    version: 3
     output-path: data/dev-mcp-articles.json
 ```
 
@@ -35,7 +35,7 @@ then `git add` + `git diff --staged --quiet || git commit` + `git push`, then `s
 Choices worth copying:
 
 - `max-items` is your cost cap: a run is charged per record delivered (5,000 free once, then prepaid from $1 per 1,000). 30 records a night is about 900 records a month.
-- `version: 1` pins the API's major version so a new major cannot change your data format overnight ([catalog versions](https://cleanedweb.com/docs/catalog-versions/?utm_source=github&utm_medium=cleanedweb-examples)).
+- `version: 3` pins the API's major version so a new major cannot change your data format overnight ([catalog versions](https://cleanedweb.com/docs/catalog-versions/?utm_source=github&utm_medium=cleanedweb-examples)).
 - `git add` runs first so a brand-new file counts as a change (a bare `git diff --quiet` ignores untracked files).
 - `concurrency` stops two snapshots running at once. Re-running a workflow from the GitHub UI is a new attempt, so it is a new run (and is charged); an interrupted step within one attempt reuses the same idempotency key.
 - The commit message carries the record count and run id only, never record text.

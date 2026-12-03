@@ -25,9 +25,9 @@ jobs:
         with:
           api-key: ${{ secrets.CLEANEDWEB_API_KEY }}
           api-id: generated_b634ae9b1a8fb7e781d7c4cf   # DEV Community Articles
-          input: '{"t": "# mcp"}'                      # the feed for one tag, as the contract's examples show
+          input: '{"search": "mcp"}'                    # articles matching a search; the contract lists the inputs
           max-items: 30                                # every record delivered is charged
-          version: 1
+          version: 3
           output-path: data/dev-mcp-articles.json
 
       - name: Commit if changed
