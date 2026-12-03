@@ -16,7 +16,7 @@ Each example is its own folder with a README and code, uses plain HTTP (Python `
 | --- | --- |
 | [01-price-monitor](01-price-monitor/) | Compare product prices with the last run and alert on drops, rises and new items (Python, webhook alerts). |
 | [02-job-board-aggregator](02-job-board-aggregator/) | Pull jobs from the [Y Combinator](https://cleanedweb.com/catalog/y-combinator-startup-jobs-api/?utm_source=github&utm_medium=cleanedweb-examples) and [PeoplePerHour](https://cleanedweb.com/catalog/peopleperhour-freelance-jobs-api/?utm_source=github&utm_medium=cleanedweb-examples) APIs into one de-duplicated CSV (Python). |
-| [03-used-car-deal-finder](03-used-car-deal-finder/) | Filter [Blocket](https://cleanedweb.com/catalog/blocket-vehicle-listings-api/?utm_source=github&utm_medium=cleanedweb-examples) or [Craigslist](https://cleanedweb.com/catalog/craigslist-cars-trucks-sf-bay-area-api/?utm_source=github&utm_medium=cleanedweb-examples) car listings and rank those priced below comparable cars (Python). |
+| [03-used-car-deal-finder](03-used-car-deal-finder/) | Filter [Blocket](https://cleanedweb.com/catalog/blocket-vehicle-listings-api/?utm_source=github&utm_medium=cleanedweb-examples) or [Craigslist](https://cleanedweb.com/catalog/craigslist-cars-api/?utm_source=github&utm_medium=cleanedweb-examples) car listings and rank those priced below comparable cars (Python). |
 | [04-github-topic-research](04-github-topic-research/) | Rank the repositories under a GitHub topic ([GitHub Topic Repositories API](https://cleanedweb.com/catalog/github-topics-repositories-api/?utm_source=github&utm_medium=cleanedweb-examples)) by stars, with languages and related topics (Python). |
 | [05-scheduled-git-scraping](05-scheduled-git-scraping/) | Nightly GitHub Actions workflow that commits a data file when it changed, using [run-api-action](https://github.com/cleanedweb/run-api-action). |
 | [06-mcp-agent](06-mcp-agent/) | An AI agent (Claude Agent SDK) that finds and runs an API through the CleanedWeb MCP server, plus a no-SDK MCP client. |
@@ -40,7 +40,7 @@ python price_monitor.py --from-file sample/day1.json     # no key: offline demo 
 - [GitHub Topic Repositories API](https://cleanedweb.com/catalog/github-topics-repositories-api/?utm_source=github&utm_medium=cleanedweb-examples): public repositories under a topic
 - [Y Combinator Startup Jobs API](https://cleanedweb.com/catalog/y-combinator-startup-jobs-api/?utm_source=github&utm_medium=cleanedweb-examples): startup jobs with batch and salary range
 - [Craigslist Job Listings API](https://cleanedweb.com/catalog/craigslist-job-listings-api/?utm_source=github&utm_medium=cleanedweb-examples): local job posts by city and keyword
-- [Reddit Subreddit Posts API](https://cleanedweb.com/catalog/reddit-subreddit-posts-api/?utm_source=github&utm_medium=cleanedweb-examples): posts of a public subreddit
+- [Reddit Subreddit Search API](https://cleanedweb.com/catalog/reddit-subreddit-search-api/?utm_source=github&utm_medium=cleanedweb-examples): search one subreddit's posts by keyword
 - [Docker Hub Images API](https://cleanedweb.com/catalog/docker-hub-images-api/?utm_source=github&utm_medium=cleanedweb-examples): image search with pulls and stars
 - [Browse the whole catalog](https://cleanedweb.com/catalog/?utm_source=github&utm_medium=cleanedweb-examples)
 
