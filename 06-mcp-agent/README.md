@@ -20,9 +20,9 @@ python mcp_public_demo.py --topic "github repositories" --get      # topic searc
 ```
 Connected to cleanedweb-builder (protocol 2025-06-18)
 Tools on the public profile: find_api, get_api
-find_api {'limit': 5, 'site': 'www.blocket.se'}: 4 of 4 matches
-- Blocket Car Listings (www.blocket.se)
-    api_id generated_c339677c254f69a380ef3a54  endpoint generated_c339677c254f69a380ef3a54_search
+find_api {'limit': 5, 'site': 'www.blocket.se'}: 2 of 2 matches
+- Blocket Listings (www.blocket.se)
+    api_id generated_14bb1c4fe0522abca4438280  endpoint generated_14bb1c4fe0522abca4438280_search
 ...
 run_with (what an agent with a key would call; nothing was run):
 ```

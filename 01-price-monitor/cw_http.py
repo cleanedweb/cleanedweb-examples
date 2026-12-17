@@ -5,7 +5,7 @@ what those calls look like on the wire, and it is enough for the examples.
 
     from cw_http import CleanedWeb
     cw = CleanedWeb()                                # reads CLEANEDWEB_API_KEY for runs
-    contract = cw.contract("blocket-vehicle-listings-api")   # no key needed
+    contract = cw.contract("blocket-listings-api")   # no key needed
     result = cw.run(api_id, input={...}, max_items=25, state_dir="out", label="demo")
 
 Protocol: https://cleanedweb.com/docs/run-catalog-api/
