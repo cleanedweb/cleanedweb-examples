@@ -2,15 +2,15 @@
 """Used-car deal finder: filter listings and rank the ones priced well below comparable cars.
 
 Sources (published catalog APIs; a run is charged per record delivered):
-  blocket      Blocket.se vehicle listings (Sweden, SEK)
-  craigslist   Craigslist cars & trucks, SF Bay Area (USD; the Craigslist Cars API)
+  willhaben       willhaben.at used cars (Austria, EUR)
+  autotrader-nz   Auto Trader NZ used cars (New Zealand, NZD)
 
-    python deal_finder.py --list-makes               # reads the Blocket contract.json: no key, free
+    python deal_finder.py --list-makes                      # reads the API's contract.json: no key, free
     export CLEANEDWEB_API_KEY=...
-    python deal_finder.py --source blocket --make Volvo --min-year 2016 --max-price 200000 --max-items 100
-    python deal_finder.py --source craigslist --keyword toyota --min-price 1000 --max-price 15000 --max-items 100
+    python deal_finder.py --make VW --min-year 2016 --max-price 20000 --max-items 100
+    python deal_finder.py --source autotrader-nz --make Toyota --max-price 15000 --max-items 100
 
-    python deal_finder.py --sample                   # offline demo on synthetic records, no key, no charge
+    python deal_finder.py --sample                          # offline demo on synthetic records, no key, no charge
 
 A "deal" is a car priced at least --min-discount percent below the median price of comparable listings in
 the same run (same make and model, model year within 3 years, at least 3 comparables). It is a screening
@@ -30,8 +30,10 @@ from typing import Any
 
 from cw_http import CleanedWeb, CleanedWebError, clean_text, input_values
 
-BLOCKET = {"slug": "blocket-vehicle-listings-api", "api_id": "generated_c339677c254f69a380ef3a54"}
-CRAIGSLIST = {"slug": "craigslist-cars-api", "api_id": "generated_fed4b91f6809e87feb0f5967"}
+WILLHABEN = {"slug": "willhaben-used-cars-api", "api_id": "generated_486617b4e6c969c46592f0eb"}
+AUTOTRADER_NZ = {"slug": "autotrader-co-nz-listing-search-api", "api_id": "generated_68c6d8ca6fc34ef0f5b174f7"}
+
+KM_PER_MILE = 1.609344
 
 
 def _num(value: Any) -> float | None:
@@ -51,47 +53,47 @@ def _block(r: dict, key: str) -> dict:
     return value if isinstance(value, dict) else {}
 
 
-def normalize_blocket(r: dict) -> dict:
-    """Blocket records are nested: `vehicle` (make, model, year, mileage, mileage_unit, fuel, transmission),
-    `price.amount`, `location.name`."""
+def _group(make: Any, model: Any, title: Any) -> str:
+    """Comparable group: make and model; without them, the first two words of the title ("VW Golf ...")."""
+    if make and model:
+        return f"{make} {model}".strip().lower()
+    words = re.sub(r"^\d{4}\s+", "", re.sub(r"\s+", " ", str(title or "")).strip()).split()
+    return " ".join(words[:2]).lower()
+
+
+def normalize_willhaben(r: dict) -> dict:
+    """willhaben records are nested: `vehicle` (make, model, year, mileage in km, fuel, transmission),
+    `price.amount` and `price.currency`, `location.name` (town) and `location.district`."""
     vehicle, price, location = _block(r, "vehicle"), _block(r, "price"), _block(r, "location")
-    unit = str(vehicle.get("mileage_unit") or "").lower()
-    mileage = _num(vehicle.get("mileage"))
-    # Swedish "mil" (the API says SCANDINAVIAN_MILE) is 10 km. Convert only when the record says so;
-    # otherwise the value is taken as km.
-    if mileage is not None and (unit.startswith("scandinavian") or (unit.startswith("mil") and not unit.startswith("mile"))):
-        mileage *= 10
-    make = vehicle.get("make") or vehicle.get("brand") or ""
+    town, district = location.get("name"), location.get("district")
+    place = ", ".join(str(p) for p in dict.fromkeys((town, district)) if p)  # "Vorchdorf, Gmunden"; once if equal
     return {
-        "title": r.get("title"), "price": _num(price.get("amount")), "currency": price.get("currency") or "SEK",
-        "year": _num(vehicle.get("year")), "mileage": mileage, "unit": "km", "fuel": vehicle.get("fuel"),
-        "transmission": vehicle.get("transmission"), "group": f"{make} {vehicle.get('model') or ''}".strip().lower(),
-        "location": location.get("name"), "url": r.get("url"),
+        "title": r.get("title"), "price": _num(price.get("amount")), "currency": price.get("currency") or "EUR",
+        "year": _num(vehicle.get("year")), "mileage": _num(vehicle.get("mileage")), "unit": "km",
+        "fuel": vehicle.get("fuel"), "transmission": vehicle.get("transmission"),
+        "group": _group(vehicle.get("make"), vehicle.get("model"), r.get("title")),
+        "location": place or None, "url": r.get("url"),
     }
 
 
-def normalize_craigslist(r: dict) -> dict:
-    """Craigslist Cars records are nested: `vehicle` (year, odometer in miles, make_model_trim, fuel, ...),
-    `price.amount`, `location.name`. Price is read as typed; the listing's own text is not parsed."""
-    vehicle = r.get("vehicle") if isinstance(r.get("vehicle"), dict) else {}
-    price = r.get("price") if isinstance(r.get("price"), dict) else {}
-    location = r.get("location") if isinstance(r.get("location"), dict) else {}
-    name = re.sub(r"\s+", " ", str(vehicle.get("make_model_trim") or r.get("title") or "")).strip().lower()
-    year = _num(vehicle.get("year"))
-    if year is None:
-        lead = re.match(r"(\d{4})\b", name)
-        year = float(lead.group(1)) if lead else None
-    # "2012 toyota tacoma sr5" -> "toyota tacoma": the first two words after the year are make and model
-    group = " ".join(re.sub(r"^\d{4}\s+", "", name).split()[:2])
+def normalize_autotrader_nz(r: dict) -> dict:
+    """Auto Trader NZ records are nested: `vehicle` (make, model, year, odometer_reading with odometer_unit,
+    fuel_type_1, transmission), `price.amount` (NZD; the record carries no currency), `location.area/region`."""
+    vehicle, price, location = _block(r, "vehicle"), _block(r, "price"), _block(r, "location")
+    mileage = _num(vehicle.get("odometer_reading"))
+    if mileage is not None and str(vehicle.get("odometer_unit") or "km").lower().startswith("mi"):
+        mileage = round(mileage * KM_PER_MILE)
+    place = ", ".join(str(p) for p in (location.get("area"), location.get("region")) if p)
     return {
-        "title": r.get("title"), "price": _num(price.get("amount")), "currency": price.get("currency") or "USD",
-        "year": year, "mileage": _num(vehicle.get("odometer")), "unit": "mi", "fuel": vehicle.get("fuel"),
-        "transmission": vehicle.get("transmission"), "group": group, "location": location.get("name"),
-        "url": r.get("url"),
+        "title": r.get("title"), "price": _num(price.get("amount")), "currency": price.get("currency") or "NZD",
+        "year": _num(vehicle.get("year")), "mileage": mileage, "unit": "km",
+        "fuel": vehicle.get("fuel_type_1"), "transmission": vehicle.get("transmission"),
+        "group": _group(vehicle.get("make"), vehicle.get("model"), r.get("title")),
+        "location": place or None, "url": r.get("url"),
     }
 
 
-SOURCES = {"blocket": (BLOCKET, normalize_blocket), "craigslist": (CRAIGSLIST, normalize_craigslist)}
+SOURCES = {"willhaben": (WILLHABEN, normalize_willhaben), "autotrader-nz": (AUTOTRADER_NZ, normalize_autotrader_nz)}
 
 
 def passes(car: dict, f: argparse.Namespace) -> bool:
@@ -156,65 +158,66 @@ def write_csv(path: Path, rows: list[dict]) -> None:
             writer.writerow({k: ("'" + str(v) if isinstance(v, str) and v[:1] in "=+-@" else v) for k, v in row.items()})
 
 
+def make_menu(cw: CleanedWeb, source: str) -> tuple[dict, dict]:
+    """The API's `make` input from its contract.json: {label: value} and the raw property."""
+    prop = cw.contract(SOURCES[source][0]["slug"])["endpoints"][0]["input_schema"]["properties"]["make"]
+    menu = {label: value for label, value in input_values(prop).items() if label.lower() != "default"}
+    return menu, prop
+
+
 def server_input(args: argparse.Namespace, cw: CleanedWeb) -> dict:
     """Translate the flags into the API's own inputs, using menu values read from its contract.json."""
-    if args.source == "blocket":
-        props = cw.contract(BLOCKET["slug"])["endpoints"][0]["input_schema"]["properties"]
-        data: dict[str, Any] = {"sort": "PRICE_ASC"}
+    data: dict[str, Any] = {}
+    if args.source == "willhaben":
         if args.min_year:
-            data["year_from"] = args.min_year
-        if args.max_price:
-            data["price_to"] = int(args.max_price)
+            data["min_year_model"] = args.min_year
         if args.min_price:
-            data["price_from"] = int(args.min_price)
-        for flag, name in (("make", "variant"),):
-            wanted = getattr(args, flag)
-            if not wanted:
-                continue
-            menu = input_values(props[name])
-            match = next((v for k, v in menu.items() if k.lower() == wanted.lower()), None)
-            if match is None:
-                sys.exit(f"'{wanted}' is not in the contract's {name} menu. Try --list-makes (makes) or read contract.json.")
-            data[name] = match
-        return data
-    data = {}
-    if args.keyword:
-        data["auto_make_model"] = args.keyword[0]
-    if args.min_year:
-        data["min_auto_year"] = args.min_year
-    if args.max_price:
-        data["max_price"] = int(args.max_price)
-    if args.min_price:
-        data["min_price"] = int(args.min_price)
+            data["min_price"] = int(args.min_price)
+        if args.max_price:
+            data["max_price"] = int(args.max_price)
+        if args.max_mileage:
+            data["max_mileage"] = int(args.max_mileage)
+    else:
+        data["is_new"] = "false"  # used cars only; the site lists new ones too
+    if args.make:
+        menu, _ = make_menu(cw, args.source)
+        match = next((v for k, v in menu.items() if k.lower() == args.make.lower()), None)
+        if match is None:
+            sys.exit(f"'{args.make}' is not in the {args.source} make menu. Try --list-makes --source {args.source}.")
+        data["make"] = match
     return data
+
+
+def list_makes(source: str) -> None:
+    menu, prop = make_menu(CleanedWeb(), source)
+    print(f"{len(menu)} makes in the {source} make menu; the first 40 (value - label):")
+    for label, value in list(menu.items())[:40]:
+        print(f"  {value:>12} - {label}")
+    status = prop.get("x-value-status")
+    if isinstance(status, list):
+        print(f"Values the contract marks 'verified': {status.count('verified')}; the rest are 'observed' and the site may refuse them.")
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--source", choices=list(SOURCES), default="blocket")
-    p.add_argument("--make", help="Blocket only: a make from the contract's variant menu, e.g. Volvo")
+    p.add_argument("--source", choices=list(SOURCES), default="willhaben")
+    p.add_argument("--make", help="a make from the API's make menu, e.g. VW or Toyota (see --list-makes)")
     p.add_argument("--min-year", type=int)
     p.add_argument("--max-price", type=float)
-    p.add_argument("--min-price", type=float, help="drop listings below this price (sites sometimes show 1 or 100 for 'ask the seller')")
-    p.add_argument("--max-mileage", type=float, help="in the source's unit: km for blocket, miles for craigslist")
-    p.add_argument("--fuel", help="substring of the listing's fuel, e.g. diesel, Bensin (applied to the records you read)")
-    p.add_argument("--transmission", help="substring, e.g. manual, Automatisk")
-    p.add_argument("--keyword", action="append", help="must appear in the title (repeatable)")
+    p.add_argument("--min-price", type=float, help="drop listings below this price (sites sometimes show 1 for 'ask the seller')")
+    p.add_argument("--max-mileage", type=float, help="in km")
+    p.add_argument("--fuel", help="substring of the listing's fuel, e.g. Diesel, Benzin, Hybrid (applied to the records you read)")
+    p.add_argument("--transmission", help="substring, e.g. Automatik, Schaltgetriebe, Automatic")
+    p.add_argument("--keyword", action="append", help="must appear in the title or make and model (repeatable)")
     p.add_argument("--min-discount", type=float, default=10.0, help="percent below the comparables' median (default 10)")
     p.add_argument("--max-items", type=int, default=100, help="records to read; every record delivered is charged")
     p.add_argument("--out", default="out")
-    p.add_argument("--list-makes", action="store_true", help="print the Blocket make menu from contract.json (no key)")
+    p.add_argument("--list-makes", action="store_true", help="print the source's make menu from contract.json (no key)")
     p.add_argument("--sample", action="store_true", help="use synthetic sample records instead of running an API")
     args = p.parse_args(argv)
 
     if args.list_makes:
-        prop = CleanedWeb().contract(BLOCKET["slug"])["endpoints"][0]["input_schema"]["properties"]["variant"]
-        status = dict(zip(prop["x-enum-labels"], prop.get("x-value-status", [])))
-        shown = list(input_values(prop).items())[:40]
-        print(f"{len(input_values(prop))} entries in the variant menu; the first 40 (code - label):")
-        for label, code in shown:
-            print(f"  {code:>8} - {label}")
-        print(f"Values the contract marks 'verified': {sum(1 for s in status.values() if s == 'verified')}; the rest are 'observed' and the site may refuse them.")
+        list_makes(args.source)
         return 0
 
     normalize = SOURCES[args.source][1]

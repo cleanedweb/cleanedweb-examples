@@ -1,0 +1,173 @@
+[
+ {
+  "title": "VW Golf 2,0 TDI Highline DSG",
+  "url": "https://cars.example/willhaben/1",
+  "vehicle": {
+   "make": "VW",
+   "model": "Golf",
+   "year": "2018",
+   "mileage": "95000",
+   "fuel": "Diesel",
+   "transmission": "Automatik"
+  },
+  "location": {
+   "name": "Linz",
+   "district": "Linz",
+   "country_code": "AT"
+  },
+  "price": {
+   "amount": "17900.0",
+   "currency": "EUR",
+   "display": "€ 17.900"
+  }
+ },
+ {
+  "title": "VW Golf Variant 2,0 TDI DSG",
+  "url": "https://cars.example/willhaben/2",
+  "vehicle": {
+   "make": "VW",
+   "model": "Golf",
+   "year": "2019",
+   "mileage": "70000",
+   "fuel": "Diesel",
+   "transmission": "Automatik"
+  },
+  "location": {
+   "name": "Wels",
+   "district": "Wels",
+   "country_code": "AT"
+  },
+  "price": {
+   "amount": "18900.0",
+   "currency": "EUR",
+   "display": "€ 18.900"
+  }
+ },
+ {
+  "title": "VW Golf 1,4 TSI Comfortline",
+  "url": "https://cars.example/willhaben/3",
+  "vehicle": {
+   "make": "VW",
+   "model": "Golf",
+   "year": "2017",
+   "mileage": "120000",
+   "fuel": "Benzin",
+   "transmission": "Schaltgetriebe"
+  },
+  "location": {
+   "name": "Graz",
+   "district": "Graz",
+   "country_code": "AT"
+  },
+  "price": {
+   "amount": "15500.0",
+   "currency": "EUR",
+   "display": "€ 15.500"
+  }
+ },
+ {
+  "title": "VW Golf 2,0 TDI DSG Rabbit",
+  "url": "https://cars.example/willhaben/4",
+  "vehicle": {
+   "make": "VW",
+   "model": "Golf",
+   "year": "2018",
+   "mileage": "88000",
+   "fuel": "Diesel",
+   "transmission": "Automatik"
+  },
+  "location": {
+   "name": "Vorchdorf",
+   "district": "Gmunden",
+   "country_code": "AT"
+  },
+  "price": {
+   "amount": "12900.0",
+   "currency": "EUR",
+   "display": "€ 12.900"
+  }
+ },
+ {
+  "title": "VW Golf 1,2 TSI Trendline",
+  "url": "https://cars.example/willhaben/5",
+  "vehicle": {
+   "make": "VW",
+   "model": "Golf",
+   "year": "2016",
+   "mileage": "140000",
+   "fuel": "Benzin",
+   "transmission": "Schaltgetriebe"
+  },
+  "location": {
+   "name": "Wien",
+   "district": "Wien",
+   "country_code": "AT"
+  },
+  "price": {
+   "amount": "16900.0",
+   "currency": "EUR",
+   "display": "€ 16.900"
+  }
+ },
+ {
+  "title": "Skoda Octavia Combi 2,0 TDI DSG",
+  "url": "https://cars.example/willhaben/6",
+  "vehicle": {
+   "make": "Skoda",
+   "model": "Octavia",
+   "year": "2020",
+   "mileage": "60000",
+   "fuel": "Diesel",
+   "transmission": "Automatik"
+  },
+  "location": {
+   "name": "Salzburg",
+   "district": "Salzburg",
+   "country_code": "AT"
+  },
+  "price": {
+   "amount": "19500.0",
+   "currency": "EUR",
+   "display": "€ 19.500"
+  }
+ },
+ {
+  "title": "VW Passat 2,0 TDI (price on request)",
+  "url": "https://cars.example/willhaben/7",
+  "vehicle": {
+   "make": "VW",
+   "model": "Passat",
+   "year": "2015",
+   "mileage": "180000",
+   "fuel": "Diesel",
+   "transmission": "Schaltgetriebe"
+  },
+  "location": {
+   "name": "Weiz",
+   "district": "Weiz",
+   "country_code": "AT"
+  }
+ },
+ {
+  "title": "VW Golf VI 1,4",
+  "url": "https://cars.example/willhaben/8",
+  "vehicle": {
+   "make": "VW",
+   "model": "Golf",
+   "year": "2012",
+   "mileage": "210000",
+   "fuel": "Benzin",
+   "transmission": "Schaltgetriebe"
+  },
+  "location": {
+   "name": "Krems",
+   "district": "Krems",
+   "country_code": "AT"
+  },
+  "price": {
+   "amount": "6900.0",
+   "currency": "EUR",
+   "display": "€ 6.900"
+  }
+ }
+]

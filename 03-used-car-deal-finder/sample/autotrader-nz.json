@@ -1,0 +1,128 @@
+[
+ {
+  "title": "2012 Toyota Prius",
+  "url": "https://cars.example/autotrader-nz/1",
+  "vehicle": {
+   "make": "Toyota",
+   "model": "Prius",
+   "year": 2012,
+   "odometer_reading": "72162",
+   "odometer_unit": "km",
+   "fuel_type_1": "Hybrid",
+   "transmission": "Automatic"
+  },
+  "price": {
+   "amount": 10470,
+   "applicable_amount": 10470
+  },
+  "location": {
+   "area": "North Shore",
+   "region": "Auckland"
+  }
+ },
+ {
+  "title": "2014 Toyota Prius",
+  "url": "https://cars.example/autotrader-nz/2",
+  "vehicle": {
+   "make": "Toyota",
+   "model": "Prius",
+   "year": 2014,
+   "odometer_reading": "60976",
+   "odometer_unit": "km",
+   "fuel_type_1": "Hybrid",
+   "transmission": "Automatic"
+  },
+  "price": {
+   "amount": 12980,
+   "applicable_amount": 12980
+  },
+  "location": {
+   "area": "East Auckland",
+   "region": "Auckland"
+  }
+ },
+ {
+  "title": "2012 Toyota Prius",
+  "url": "https://cars.example/autotrader-nz/3",
+  "vehicle": {
+   "make": "Toyota",
+   "model": "Prius",
+   "year": 2012,
+   "odometer_reading": "50179",
+   "odometer_unit": "km",
+   "fuel_type_1": "Hybrid",
+   "transmission": "Automatic"
+  },
+  "price": {
+   "amount": 10970,
+   "applicable_amount": 10970
+  },
+  "location": {
+   "area": "Hamilton",
+   "region": "Waikato"
+  }
+ },
+ {
+  "title": "2013 Toyota Prius",
+  "url": "https://cars.example/autotrader-nz/4",
+  "vehicle": {
+   "make": "Toyota",
+   "model": "Prius",
+   "year": 2013,
+   "odometer_reading": "65000",
+   "odometer_unit": "km",
+   "fuel_type_1": "Hybrid",
+   "transmission": "Automatic"
+  },
+  "price": {
+   "amount": 7990,
+   "applicable_amount": 7990
+  },
+  "location": {
+   "area": "Dunedin",
+   "region": "Otago"
+  }
+ },
+ {
+  "title": "2022 Toyota Aqua",
+  "url": "https://cars.example/autotrader-nz/5",
+  "vehicle": {
+   "make": "Toyota",
+   "model": "Aqua",
+   "year": 2022,
+   "odometer_reading": "70138",
+   "odometer_unit": "km",
+   "fuel_type_1": "Hybrid",
+   "transmission": "Automatic"
+  },
+  "price": {
+   "amount": 16910,
+   "applicable_amount": 16910
+  },
+  "location": {
+   "area": "North Shore",
+   "region": "Auckland"
+  }
+ },
+ {
+  "title": "2015 Mazda Demio",
+  "url": "https://cars.example/autotrader-nz/6",
+  "vehicle": {
+   "make": "Mazda",
+   "model": "Demio",
+   "year": 2015,
+   "odometer_reading": "45,000",
+   "odometer_unit": "mi",
+   "fuel_type_1": "Petrol",
+   "transmission": "Automatic"
+  },
+  "price": {
+   "amount": 8990,
+   "applicable_amount": 8990
+  },
+  "location": {
+   "area": "Christchurch",
+   "region": "Canterbury"
+  }
+ }
+]
