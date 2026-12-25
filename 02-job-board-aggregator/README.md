@@ -4,7 +4,7 @@ Pull listings from several job boards through catalog APIs, map them onto one se
 
 | Source | Catalog API | Needs |
 | --- | --- | --- |
-| `yc` | Y Combinator startup jobs | a `location` input, e.g. `san-francisco`, `new-york`, `seattle` (`--yc-location`) |
+| `yc` | Y Combinator startup jobs | a `locations` input, e.g. `San Francisco`, `New York`, `Seattle` (`--yc-location`) |
 | `pph` | PeoplePerHour freelance jobs | nothing |
 
 > The official `cleanedweb` SDKs for Python and JavaScript are coming. This example uses plain HTTP (`httpx`) so it does not depend on them; `cw_http.py` is the small client it uses.
@@ -21,7 +21,7 @@ head out/jobs.csv
 
 ```bash
 export CLEANEDWEB_API_KEY=...              # run scope
-python job_aggregator.py --sources yc,pph --yc-location san-francisco --max-items 25 --keyword python --keyword engineer
+python job_aggregator.py --sources yc,pph --yc-location "San Francisco" --max-items 25 --keyword python --keyword engineer
 ```
 
 `--max-items` applies per source and is your cost cap: 5,000 records are free once, then prepaid from $1 per 1,000, charged per record delivered. Two sources at 25 records is 50 records per run. A keyword is matched after the records are read, so it narrows the CSV, not the charge.

@@ -26,9 +26,14 @@ class AggregatorTests(unittest.TestCase):
         rows = aggregate([("yc", sample("yc.json")), ("pph", sample("pph.json"))], ["python"])
         self.assertEqual(sorted(r["url"] for r in rows), ["https://jobs.example/pph/1", "https://jobs.example/yc/1"])
 
-    def test_yc_nested_record_falls_back_to_the_detail_block(self):
-        row = aggregate([("yc", [{"title": "t", "url": "u", "detail": {"company": {"name": "Acme"}, "created_at": "1 day"}}])])[0]
-        self.assertEqual((row["company"], row["posted"]), ("Acme", "1 day"))
+    def test_yc_record_fills_every_column(self):
+        record = {"title": "t", "url": "u", "company_name": "Acme", "location": "Remote", "job_type": "Full-time", "salary_range": "$1K", "posted_ago": "1 day"}
+        row = aggregate([("yc", [record])])[0]
+        self.assertEqual([row[c] for c in COLUMNS], ["yc", "t", "Acme", "Remote", "Full-time", "$1K", "1 day", "u"])
+
+    def test_yc_version_5_nests_the_salary(self):
+        row = aggregate([("yc", [{"title": "t", "url": "u", "compensation": {"salary_range": "$1K"}}])])[0]
+        self.assertEqual(row["pay"], "$1K")
 
     def test_hourly_is_not_a_pay_amount(self):
         rows = aggregate([("pph", [{"title": "t", "url": "u", "price": "Hourly"}])])
